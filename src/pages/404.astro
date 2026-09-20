@@ -3,9 +3,13 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Page not found" description="The page you're looking for doesn't exist." noindex>
-  <section class="mx-auto flex max-w-xl flex-col items-center px-6 py-32 text-center">
-    <h1 class="text-4xl font-semibold">404</h1>
-    <p class="mt-4 text-foreground/70">The page you're looking for doesn't exist.</p>
-    <a href="/" class="mt-8 underline">Back to home</a>
+  <section class="mx-auto flex max-w-article flex-col items-start px-6 py-section lg:py-section-lg">
+    <p class="eyebrow text-brand">Error 404</p>
+    <h1 class="mt-6 font-heading text-h1 font-semibold">Page not found</h1>
+    <p class="mt-5 text-lg leading-relaxed text-muted-foreground">
+      The page you're looking for doesn't exist, or has moved.
+    </p>
+    <div class="mt-10 h-px w-24 bg-brand-soft"></div>
+    <a href="/" class="eyebrow mt-10 text-brand hover:opacity-70">&larr; Back to home</a>
   </section>
 </BaseLayout>

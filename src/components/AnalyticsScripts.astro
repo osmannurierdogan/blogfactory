@@ -2,6 +2,15 @@
 import { brandConfig } from '@/config/brand.config';
 
 const { gtmId, ga4Id, metaPixelId } = brandConfig.analytics;
+
+// GA4 always loads directly when PUBLIC_GA4_ID is set. If the GTM container also
+// holds a GA4 Configuration tag, pageviews are counted twice — pick one setup:
+// direct gtag (PUBLIC_GA4_ID only) or GA4 via GTM (PUBLIC_GTM_ID only).
+if (ga4Id && gtmId) {
+  console.warn(
+    "[analytics] PUBLIC_GA4_ID and PUBLIC_GTM_ID are both set — GA4 will be counted twice unless the GTM container has no GA4 tag."
+  );
+}
 ---
 
 {(gtmId || ga4Id) && (
@@ -18,7 +27,7 @@ const { gtmId, ga4Id, metaPixelId } = brandConfig.analytics;
   `} />
 )}
 
-{ga4Id && !gtmId && (
+{ga4Id && (
   <>
     <script is:inline src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
     <script is:inline set:html={`

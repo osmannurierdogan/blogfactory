@@ -1,5 +1,7 @@
 export interface BrandConfig {
   brandName: string;
+  /** Wordmark image shown in the header/footer. Empty string renders `brandName` as text. */
+  logo: string;
   tagline: string;
   domain: string;
   storeUrl: string;
@@ -12,10 +14,25 @@ export interface BrandConfig {
       accent: string;
       background: string;
       text: string;
+      /** Cards and raised surfaces — sits lighter than `background`. */
+      surface: string;
+      /** Quiet section bands (footer, callouts). */
+      panel: string;
+      /** Inverted band background for high-contrast moments. */
+      ink: string;
+      border: string;
+      /** Hover/active borders. */
+      borderStrong: string;
+      /** Meta text, excerpts. Must clear 4.5:1 on `surface`. */
+      mutedText: string;
+      /** Decorative accent — rules and dividers only, never text. */
+      accentSoft: string;
     };
     fonts: {
       heading: string;
       body: string;
+      /** Long-form article body. */
+      serifBody: string;
     };
     logoUrl: string;
     faviconUrl: string;
@@ -53,12 +70,17 @@ export interface BrandConfig {
 }
 
 /**
- * Single source of truth for brand-specific values. To spin up a new brand,
- * duplicate this file's values (see RAD Bölüm 16 replication checklist) —
- * never hardcode secrets here, only env var *names*.
+ * Single source of truth for brand-specific values. To spin up another brand,
+ * run `npx blogfactory` again, or edit these values directly — never hardcode
+ * secrets here, only env var *names*.
+ *
+ * Every color below is emitted into `:root` by BaseLayout.astro. Anything left
+ * out there falls back to shadcn's neutral grays, which is why the palette has
+ * to cover surfaces, borders and muted text rather than just the accent.
  */
 export const brandConfig: BrandConfig = {
   brandName: "The Modern Stoic",
+  logo: "",
   tagline: "Ancient wisdom for modern leaders",
   domain: "themodernstoic.co",
   storeUrl: "https://store.themodernstoic.co",
@@ -66,15 +88,23 @@ export const brandConfig: BrandConfig = {
 
   theme: {
     colors: {
-      primary: "#1c1c1a",
-      secondary: "#8a8478",
-      accent: "#b08d57",
-      background: "#faf9f6",
-      text: "#1c1c1a"
+      primary: "#1A1815",
+      secondary: "#6B6558",
+      accent: "#866438",
+      background: "#F7F5EF",
+      text: "#1A1815",
+      surface: "#FFFDF8",
+      panel: "#EFEBE0",
+      ink: "#1F1D19",
+      border: "#E0DACC",
+      borderStrong: "#C9C0AC",
+      mutedText: "#6B6558",
+      accentSoft: "#B08D57"
     },
     fonts: {
-      heading: "Fraunces",
-      body: "Inter"
+      heading: "Fraunces Variable",
+      body: "Inter",
+      serifBody: "Source Serif 4"
     },
     logoUrl: "/logo.svg",
     faviconUrl: "/favicon.svg"
@@ -108,4 +138,3 @@ export const brandConfig: BrandConfig = {
     twitterHandle: "@themodernstoic"
   }
 };
-

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import * as clack from '@clack/prompts';
 import { copyTemplate } from './copy-template.mjs';
 import { renderBrandConfig } from './render-brand-config.mjs';
+import { isHexColor } from './derive-palette.mjs';
 
 const templateRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -76,17 +77,38 @@ async function promptAnswers(cliTargetDir) {
     }),
   );
 
-  const primary = exitOnCancel(await clack.text({ message: 'Primary color (hex)?', initialValue: '#1c1c1a' }));
-  const secondary = exitOnCancel(await clack.text({ message: 'Secondary color (hex)?', initialValue: '#8a8478' }));
-  const accent = exitOnCancel(await clack.text({ message: 'Accent color (hex)?', initialValue: '#b08d57' }));
-  const background = exitOnCancel(await clack.text({ message: 'Background color (hex)?', initialValue: '#faf9f6' }));
-  const text = exitOnCancel(await clack.text({ message: 'Text color (hex)?', initialValue: '#1c1c1a' }));
+  // Only these five are asked for. Surfaces, borders and muted text are derived
+  // from them in render-brand-config.mjs, contrast-checked, and written out as
+  // editable literals.
+  const askColor = async (message, initialValue) =>
+    exitOnCancel(
+      await clack.text({
+        message,
+        initialValue,
+        validate: (value) => (isHexColor(value) ? undefined : 'Enter a hex color, e.g. #1a1815'),
+      }),
+    );
+
+  const primary = await askColor('Primary color (hex)?', '#1A1815');
+  const secondary = await askColor('Secondary color (hex)?', '#6B6558');
+  const accent = await askColor('Accent color (hex)? Used for links and focus rings.', '#866438');
+  const background = await askColor('Background color (hex)?', '#F7F5EF');
+  const text = await askColor('Text color (hex)?', '#1A1815');
 
   const headingFont = exitOnCancel(
-    await clack.text({ message: 'Heading font (must have an @fontsource package)?', initialValue: 'Fraunces' }),
+    await clack.text({
+      message: 'Heading font (must have an @fontsource package)?',
+      initialValue: 'Fraunces Variable',
+    }),
   );
   const bodyFont = exitOnCancel(
-    await clack.text({ message: 'Body font (must have an @fontsource package)?', initialValue: 'Inter' }),
+    await clack.text({ message: 'UI font (must have an @fontsource package)?', initialValue: 'Inter' }),
+  );
+  const serifBodyFont = exitOnCancel(
+    await clack.text({
+      message: 'Article body font (must have an @fontsource package)?',
+      initialValue: 'Source Serif 4',
+    }),
   );
 
   const targetDirInput =
@@ -109,7 +131,7 @@ async function promptAnswers(cliTargetDir) {
     storeUrl,
     language,
     colors: { primary, secondary, accent, background, text },
-    fonts: { heading: headingFont, body: bodyFont },
+    fonts: { heading: headingFont, body: bodyFont, serifBody: serifBodyFont },
     targetDirInput,
     shouldGitInit,
     shouldInstall,
@@ -177,6 +199,18 @@ async function main() {
     'fill in .env with your Notion/analytics/Beehiiv credentials',
     'pnpm dev',
   ];
+
+  if (
+    answers.fonts.heading !== 'Fraunces Variable' ||
+    answers.fonts.body !== 'Inter' ||
+    answers.fonts.serifBody !== 'Source Serif 4'
+  ) {
+    clack.note(
+      'Fonts are imported statically in src/layouts/BaseLayout.astro.\n' +
+        'Install the matching @fontsource packages and update those imports.',
+      'One more thing',
+    );
+  }
 
   clack.outro(`Done! Next steps:\n  ${nextSteps.join('\n  ')}`);
 }

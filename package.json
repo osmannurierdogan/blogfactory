@@ -1,7 +1,7 @@
 {
   "name": "blogfactory",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Scaffold a config-driven, Notion-as-CMS Astro brand site (blog + newsletter + landing) with one command.",
   "keywords": [
     "astro",
@@ -53,8 +53,9 @@
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/vue": "^7.0.3",
     "@clack/prompts": "^1.8.1",
-    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@fontsource/source-serif-4": "^5.2.6",
     "@lucide/vue": "^1.47.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vueuse/core": "^15.0.0",

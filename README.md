@@ -13,8 +13,8 @@ Vue 3 islands with shadcn-vue, Netlify hosting, Beehiiv newsletter.
 npx blogfactory
 ```
 
-This asks for the brand name, tagline, domain, store URL, language, theme colors, and
-fonts, then generates a new project directory with `src/config/brand.config.ts` and
+This asks for the brand name, tagline, domain, store URL, language, five theme colors,
+and three fonts, then generates a new project directory with `src/config/brand.config.ts` and
 `.env` pre-filled from your answers (everything else — Notion IDs, analytics IDs,
 Beehiiv IDs — stays blank for you to fill in later). It optionally runs `git init` and
 `pnpm install` for you.
@@ -54,7 +54,9 @@ src/
   content.config.ts        Notion-as-CMS content collections: posts (blog) + pages (site pages)
   components/              Header, Footer, SEO, Analytics, NewsletterForm, CookieConsent
   layouts/BaseLayout.astro Shared page shell — injects brand theme + SEO + analytics
+  components/PostCard.astro  Shared essay card (home + /blog), with a no-cover fallback
   lib/pages.ts             Reads the "pages" collection; getNavPages() powers Header/Footer
+  styles/global.css        Design tokens: type scale, spacing rhythm, `eyebrow`, `.prose-brand`
   pages/                   Routes: /, /blog, /blog/[slug], /newsletter (fixed) +
                            /[slug] (one per "pages" DB row, fully dynamic)
                            robots.txt.ts and llms.txt.ts are generated from brand.config.ts,
@@ -113,6 +115,79 @@ wording variants like `Topbar`/`Top Bar` or `Direct Link`/`Standalone` all work,
 Both collections fall back to an empty, non-crashing loader when their database ID/API
 key isn't set yet. On `pages`, `MetaDescription` and `Location` are optional so a row
 missing either one doesn't break the sync — but `Title` and `Slug` are always required.
+
+## Theming
+
+The whole design is driven by tokens. `src/styles/global.css` declares the token
+contract and `BaseLayout.astro` fills **every** one of them from
+`brand.config.ts` at render time.
+
+**The rule:** `brandStyles` in `BaseLayout.astro` must assign every token that
+`global.css` declares in `:root`. Anything left out silently falls back to
+shadcn's neutral grays and shows up as cold gray hairlines, gray form fields and
+gray meta text on an otherwise brand-colored page.
+
+### Color tokens
+
+| Token | Role |
+| :--- | :--- |
+| `background` | page |
+| `surface` | cards and raised surfaces — set this *lighter* than `background`; it reads as depth without shadows |
+| `panel` | quiet bands: footer, callouts |
+| `ink` | inverted band background (the newsletter block) |
+| `text` / `primary` | body text |
+| `mutedText` | meta, excerpts |
+| `border` / `borderStrong` | hairlines / hover borders |
+| `accent` | links, hover, active nav, focus ring |
+| `accentSoft` | rules and dividers **only**, never text |
+
+Two things worth knowing before you hand-edit these:
+
+- **Don't put the brand accent on shadcn's `--accent`.** In shadcn's vocabulary
+  `--accent` means "subtle hover surface", so a brand color there gives every
+  ghost button a saturated background. The brand color lives on `--brand-accent`,
+  exposed to Tailwind as `text-brand` / `border-brand-soft`.
+- **Check contrast against every surface a color lands on** — `background`,
+  `surface` *and* `panel`. Footer links sit on `panel`, so background-only
+  checks pass colors that then fail in the footer. The CLI does this for you
+  (`bin/derive-palette.mjs` nudges `accent` and `mutedText` until they clear
+  4.5:1 on all three); if you edit by hand, re-check.
+
+The CLI asks for five colors — `primary`, `secondary`, `accent`, `background`,
+`text` — and derives `surface`, `panel`, `ink`, `border`, `borderStrong`,
+`mutedText` and `accentSoft` from them. Derived values are written into
+`brand.config.ts` as plain literals, so they are yours to tune afterwards. Dark
+palettes work: pass a dark `background` and the derivation inverts.
+
+### Type and spacing
+
+`global.css` defines the scale once in `@theme`, reachable as ordinary
+utilities: `text-display`, `text-h1`, `text-h2`, `text-h3`, `text-article`,
+`text-body`, `text-meta`, plus `py-section` / `py-section-lg`,
+`max-w-grid` (72rem, for grids) and `max-w-article` (44rem, for reading).
+
+The `eyebrow` utility — small, uppercase, widely letterspaced — carries most of
+the editorial character and is used on tags, dates, section headers and nav. It
+is declared with `@utility`, not in `@layer components`, because Tailwind v4
+cannot `@apply` a `@layer components` class.
+
+Article bodies use `.prose-brand` alongside `prose`, which maps the typography
+plugin onto the brand tokens. Plain `prose-neutral` ignores brand config
+entirely, so avoid it.
+
+### Fonts
+
+Three roles: `heading` (display serif), `body` (UI sans) and `serifBody`
+(long-form article text). Defaults are Fraunces Variable, Inter and
+Source Serif 4. The imports are static, at the top of `BaseLayout.astro` — if
+you change the font names in `brand.config.ts`, install the matching
+`@fontsource` packages and update those imports too. Variable axes need the
+`@fontsource-variable/*` package, not `@fontsource/*`.
+
+### Logo
+
+`brandConfig.logo` is an image path used in the header and footer. Leave it as
+an empty string and both fall back to the brand name set in the heading font.
 
 ## Brand-agnostic by design
 

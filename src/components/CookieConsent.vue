@@ -44,12 +44,12 @@ onMounted(() => {
 <template>
   <div
     v-if="visible"
-    class="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background p-4 shadow-lg"
+    class="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface p-4 shadow-lg shadow-black/5"
   >
-    <div class="mx-auto flex max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p class="text-sm text-foreground/80">
+    <div class="mx-auto flex max-w-grid flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-muted-foreground">
         We use cookies to understand site usage and improve your experience. See our
-        <a href="/cookie-policy" class="underline">Cookie Policy</a>.
+        <a href="/cookie-policy" class="text-brand underline underline-offset-2">Cookie Policy</a>.
       </p>
       <div class="flex shrink-0 gap-2">
         <Button variant="outline" size="sm" @click="choose(false)">Decline</Button>
